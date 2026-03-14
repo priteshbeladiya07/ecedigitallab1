@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECE Digital Lab - Digital Electronics Learning Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+     <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </button>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-microchip"></i> 
+                <span>ECE Digital Lab</span>
+            </div>
+            <div class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="#home" class="active">Home</a></li>
+                <li class="dropdown">
+                    <a href="#tools">Tools <i class="fas fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#kmap">K-Map Solver</a></li>
+                        <li><a href="#boolean">Boolean Simplifier</a></li>
+                        <li><a href="#flipflop">Flip-Flop Simulator</a></li>
+                        <li><a href="#counter">Counter Designer</a></li>
+                        <li><a href="#circuit">Circuit Builder</a></li>
+                        <li><a href="#truth">Truth Table Generator</a></li>
+                    </ul>
+                </li>
+                <li><a href="#learn">Learning</a></li>
+                <li><a href="#quiz">Practice Quiz</a></li>
+                <li><a href="#saved">Saved Problems</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Home Section -->
+        <section id="home" class="section active-section">
+            <div class="hero">
+                <h1>Welcome to ECE Digital Lab</h1>
+                <p>Your interactive platform for mastering Digital Electronics</p>
+                <div class="feature-grid">
+                    <div class="feature-card" onclick="navigateTo('kmap')">
+                        <i class="fas fa-th"></i>
+                        <h3>K-Map Solver</h3>
+                        <p>Simplify Boolean expressions with 2-5 variable K-Maps</p>
+                    </div>
+                    <div class="feature-card" onclick="navigateTo('boolean')">
+                        <i class="fas fa-square-root-alt"></i>
+                        <h3>Boolean Simplifier</h3>
+                        <p>Step-by-step expression simplification</p>
+                    </div>
+                    <div class="feature-card" onclick="navigateTo('flipflop')">
+                        <i class="fas fa-toggle-on"></i>
+                        <h3>Flip-Flop Simulator</h3>
+                        <p>Interactive SR, JK, D, and T Flip-Flops</p>
+                    </div>
+                    <div class="feature-card" onclick="navigateTo('counter')">
+                        <i class="fas fa-sort-amount-up"></i>
+                        <h3>Counter Designer</h3>
+                        <p>Design synchronous and asynchronous counters</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- K-Map Solver Section -->
+        <section id="kmap" class="section">
+            <h2><i class="fas fa-th"></i> K-Map Solver</h2>
+            <div class="tool-container">
+                <div class="input-panel">
+                    <div class="form-group">
+                        <label>Number of Variables:</label>
+                        <select id="kmapVariables" onchange="updateKMap()">
+                            <option value="2">2 Variables</option>
+                            <option value="3">3 Variables</option>
+                            <option value="4" selected>4 Variables</option>
+                            <option value="5">5 Variables</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Input Method:</label>
+                        <select id="inputMethod" onchange="toggleInputMethod()">
+                            <option value="minterms">Minterms</option>
+                            <option value="truth">Truth Table</option>
+                        </select>
+                    </div>
+                    <div id="mintermsInput" class="input-section">
+                        <label>Enter Minterms (comma-separated):</label>
+                        <input type="text" id="minterms" placeholder="e.g., 0,1,2,4,5,7" value="0,1,2,4,5,7">
+                    </div>
+                    <div id="truthTableInput" class="input-section" style="display:none;">
+                        <label>Truth Table:</label>
+                        <div id="truthTable" class="truth-table"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Don't Cares (optional):</label>
+                        <input type="text" id="dontCares" placeholder="e.g., 10,11,14,15">
+                    </div>
+                    <button class="btn-primary" onclick="solveKMap()">
+                        <i class="fas fa-calculator"></i> Solve K-Map
+                    </button>
+                    <button class="btn-secondary" onclick="exportToPDF('kmap')">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                </div>
+                <div class="output-panel">
+                    <div id="kmapDisplay" class="kmap-display"></div>
+                    <div class="results">
+                        <div class="result-item">
+                            <h3>SOP Expression:</h3>
+                            <p id="sopResult" class="expression"></p>
+                        </div>
+                        <div class="result-item">
+                            <h3>POS Expression:</h3>
+                            <p id="posResult" class="expression"></p>
+                        </div>
+                        <div class="result-item">
+                            <h3>Step-by-Step Solution:</h3>
+                            <div id="kmapSteps" class="steps"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Boolean Expression Simplifier Section -->
+        <section id="boolean" class="section">
+            <h2><i class="fas fa-square-root-alt"></i> Boolean Expression Simplifier</h2>
+            <div class="tool-container">
+                <div class="input-panel">
+                    <div class="form-group">
+                        <label>Enter Boolean Expression:</label>
+                        <input type="text" id="booleanExpr" placeholder="e.g., A'B + AB' + AB" value="A'B + AB' + AB">
+                    </div>
+                    <div class="form-group">
+                        <label>Variables (comma-separated):</label>
+                        <input type="text" id="booleanVars" placeholder="e.g., A,B" value="A,B">
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="simplifyBoolean()">
+                            <i class="fas fa-calculator"></i> Simplify
+                        </button>
+                        <button class="btn-secondary" onclick="convertToSOP()">
+                            <i class="fas fa-exchange-alt"></i> Convert to SOP
+                        </button>
+                        <button class="btn-secondary" onclick="convertToPOS()">
+                            <i class="fas fa-exchange-alt"></i> Convert to POS
+                        </button>
+                    </div>
+                </div>
+                <div class="output-panel">
+                    <div class="results">
+                        <div class="result-item">
+                            <h3>Simplified Expression:</h3>
+                            <p id="simplifiedExpr" class="expression"></p>
+                        </div>
+                        <div class="result-item">
+                            <h3>SOP Form:</h3>
+                            <p id="sopForm" class="expression"></p>
+                        </div>
+                        <div class="result-item">
+                            <h3>POS Form:</h3>
+                            <p id="posForm" class="expression"></p>
+                        </div>
+                        <div class="result-item">
+                            <h3>Step-by-Step Solution:</h3>
+                            <div id="booleanSteps" class="steps"></div>
+                        </div>
+                        <div class="result-item">
+                            <h3>Logic Gate Implementation:</h3>
+                            <div id="logicGates" class="logic-gates"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Flip-Flop Simulator Section -->
+        <section id="flipflop" class="section">
+            <h2><i class="fas fa-toggle-on"></i> Flip-Flop Simulator</h2>
+            <div class="tool-container">
+                <div class="input-panel">
+                    <div class="form-group">
+                        <label>Flip-Flop Type:</label>
+                        <select id="ffType" onchange="updateFlipFlop()">
+                            <option value="sr">SR Flip-Flop</option>
+                            <option value="jk">JK Flip-Flop</option>
+                            <option value="d">D Flip-Flop</option>
+                            <option value="t">T Flip-Flop</option>
+                        </select>
+                    </div>
+                    <div id="ffInputs" class="ff-inputs">
+                        <div class="input-group">
+                            <label>S:</label>
+                            <div class="toggle-switch">
+                                <button class="toggle-btn" onclick="toggleInput('s')">0</button>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>R:</label>
+                            <div class="toggle-switch">
+                                <button class="toggle-btn" onclick="toggleInput('r')">0</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Clock:</label>
+                        <button class="toggle-btn" onclick="toggleClock()">0</button>
+                    </div>
+                    <button class="btn-primary" onclick="simulateFlipFlop()">
+                        <i class="fas fa-play"></i> Simulate
+                    </button>
+                </div>
+                <div class="output-panel">
+                    <div class="ff-display">
+                        <div class="ff-diagram" id="ffDiagram"></div>
+                        <div class="ff-outputs">
+                            <div class="output-indicator">
+                                <span>Q:</span>
+                                <span id="qOutput" class="value">0</span>
+                            </div>
+                            <div class="output-indicator">
+                                <span>Q':</span>
+                                <span id="qBarOutput" class="value">1</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="truth-table-container">
+                        <h3>Truth Table</h3>
+                        <table id="ffTruthTable" class="truth-table"></table>
+                    </div>
+                    <div class="timing-diagram">
+                        <h3>Timing Diagram</h3>
+                        <canvas id="timingCanvas" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Counter Designer Section -->
+        <section id="counter" class="section">
+            <h2><i class="fas fa-sort-amount-up"></i> Counter Designer</h2>
+            <div class="tool-container">
+                <div class="input-panel">
+                    <div class="form-group">
+                        <label>Counter Type:</label>
+                        <select id="counterType" onchange="updateCounter()">
+                            <option value="synchronous">Synchronous</option>
+                            <option value="asynchronous">Asynchronous</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>MOD Number:</label>
+                        <input type="number" id="modNumber" min="2" max="16" value="4">
+                    </div>
+                    <div class="form-group">
+                        <label>Flip-Flop Type:</label>
+                        <select id="counterFFType">
+                            <option value="jk">JK Flip-Flop</option>
+                            <option value="d">D Flip-Flop</option>
+                            <option value="t">T Flip-Flop</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="designCounter()">
+                        <i class="fas fa-pencil-ruler"></i> Design Counter
+                    </button>
+                </div>
+                <div class="output-panel">
+                    <div class="counter-display">
+                        <h3>State Table</h3>
+                        <table id="stateTable" class="state-table"></table>
+                        
+                        <h3>State Diagram</h3>
+                        <div id="stateDiagram" class="state-diagram"></div>
+                        
+                        <h3>Flip-Flop Input Equations</h3>
+                        <div id="ffEquations" class="equations"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Logic Circuit Builder Section -->
+        <section id="circuit" class="section">
+            <h2><i class="fas fa-project-diagram"></i> Logic Circuit Builder</h2>
+            <div class="tool-container">
+                <div class="gates-palette">
+                    <h3>Logic Gates</h3>
+                    <div class="gates-grid">
+                        <div class="gate" draggable="true" data-gate="and" ondragstart="drag(event)">
+                            <svg width="60" height="40">
+                                <path d="M10,20 L30,20 L35,15 L40,20 L35,25 L30,20" fill="#f0f0f0" stroke="#333"/>
+                                <line x1="10" y1="15" x2="10" y2="25" stroke="#333"/>
+                                <text x="25" y="15" font-size="12">AND</text>
+                            </svg>
+                        </div>
+                        <div class="gate" draggable="true" data-gate="or" ondragstart="drag(event)">
+                            <svg width="60" height="40">
+                                <path d="M10,20 Q20,10 30,20 Q20,30 10,20" fill="#f0f0f0" stroke="#333"/>
+                                <line x1="10" y1="15" x2="10" y2="25" stroke="#333"/>
+                                <text x="25" y="20" font-size="12">OR</text>
+                            </svg>
+                        </div>
+                        <div class="gate" draggable="true" data-gate="not" ondragstart="drag(event)">
+                            <svg width="60" height="40">
+                                <polygon points="10,20 30,10 30,30" fill="#f0f0f0" stroke="#333"/>
+                                <circle cx="35" cy="20" r="3" fill="#f0f0f0" stroke="#333"/>
+                                <text x="18" y="24" font-size="12">NOT</text>
+                            </svg>
+                        </div>
+                        <div class="gate" draggable="true" data-gate="nand" ondragstart="drag(event)">
+                            <svg width="70" height="40">
+                                <path d="M10,20 L30,20 L35,15 L45,20 L35,25 L30,20" fill="#f0f0f0" stroke="#333"/>
+                                <circle cx="50" cy="20" r="3" fill="#f0f0f0" stroke="#333"/>
+                                <text x="25" y="15" font-size="12">NAND</text>
+                            </svg>
+                        </div>
+                        <div class="gate" draggable="true" data-gate="nor" ondragstart="drag(event)">
+                            <svg width="70" height="40">
+                                <path d="M10,20 Q20,10 35,20 Q20,30 10,20" fill="#f0f0f0" stroke="#333"/>
+                                <circle cx="40" cy="20" r="3" fill="#f0f0f0" stroke="#333"/>
+                                <text x="18" y="20" font-size="12">NOR</text>
+                            </svg>
+                        </div>
+                        <div class="gate" draggable="true" data-gate="xor" ondragstart="drag(event)">
+                            <svg width="70" height="40">
+                                <path d="M15,20 L30,20 L40,15 L50,20 L40,25 L30,20" fill="#f0f0f0" stroke="#333"/>
+                                <path d="M5,20 L15,10 L15,30 L5,20" fill="none" stroke="#333"/>
+                                <text x="30" y="15" font-size="12">XOR</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="input-sources">
+                        <h4>Inputs</h4>
+                        <button class="input-source" draggable="true" data-type="input" data-value="0" ondragstart="drag(event)">0</button>
+                        <button class="input-source" draggable="true" data-type="input" data-value="1" ondragstart="drag(event)">1</button>
+                    </div>
+                </div>
+                <div class="circuit-canvas" id="circuitCanvas" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <div class="canvas-message">Drag and drop gates here</div>
+                </div>
+                <div class="circuit-controls">
+                    <button class="btn-primary" onclick="simulateCircuit()">
+                        <i class="fas fa-play"></i> Simulate
+                    </button>
+                    <button class="btn-secondary" onclick="clearCircuit()">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                    <div class="circuit-output">
+                        <span>Output:</span>
+                        <span id="circuitOutput" class="output-value">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Truth Table Generator Section -->
+        <section id="truth" class="section">
+            <h2><i class="fas fa-table"></i> Truth Table Generator</h2>
+            <div class="tool-container">
+                <div class="input-panel">
+                    <div class="form-group">
+                        <label>Boolean Expression:</label>
+                        <input type="text" id="truthExpr" placeholder="e.g., A AND B OR C" value="A AND B OR C">
+                    </div>
+                    <div class="form-group">
+                        <label>Variables:</label>
+                        <input type="text" id="truthVars" placeholder="e.g., A,B,C" value="A,B,C">
+                    </div>
+                    <button class="btn-primary" onclick="generateTruthTable()">
+                        <i class="fas fa-table"></i> Generate Table
+                    </button>
+                </div>
+                <div class="output-panel">
+                    <div id="truthTableOutput" class="truth-table-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Learning Section -->
+        <section id="learn" class="section">
+            <h2><i class="fas fa-book"></i> Learning Center</h2>
+            <div class="learning-grid">
+                <div class="topic-card">
+                    <h3>Boolean Algebra</h3>
+                    <ul>
+                        <li>Basic Laws and Theorems</li>
+                        <li>DeMorgan's Theorem</li>
+                        <li>Simplification Techniques</li>
+                        <li><a href="#" onclick="loadExample('boolean')">View Examples</a></li>
+                    </ul>
+                </div>
+                <div class="topic-card">
+                    <h3>Karnaugh Maps</h3>
+                    <ul>
+                        <li>2-Variable K-Maps</li>
+                        <li>3-Variable K-Maps</li>
+                        <li>4-Variable K-Maps</li>
+                        <li>Don't Care Conditions</li>
+                        <li><a href="#" onclick="loadExample('kmap')">View Examples</a></li>
+                    </ul>
+                </div>
+                <div class="topic-card">
+                    <h3>Flip-Flops</h3>
+                    <ul>
+                        <li>SR Latch and Flip-Flop</li>
+                        <li>JK Flip-Flop</li>
+                        <li>D Flip-Flop</li>
+                        <li>T Flip-Flop</li>
+                        <li><a href="#" onclick="loadExample('flipflop')">View Examples</a></li>
+                    </ul>
+                </div>
+                <div class="topic-card">
+                    <h3>Counters</h3>
+                    <ul>
+                        <li>Asynchronous Counters</li>
+                        <li>Synchronous Counters</li>
+                        <li>MOD-N Counters</li>
+                        <li>Ring Counters</li>
+                        <li><a href="#" onclick="loadExample('counter')">View Examples</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz" class="section">
+            <h2><i class="fas fa-question-circle"></i> Practice Quiz</h2>
+            <div class="quiz-container">
+                <div class="quiz-header">
+                    <span class="question-count">Question <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span></span>
+                    <span class="score">Score: <span id="score">0</span></span>
+                </div>
+                <div id="questionDisplay" class="question-display">
+                    <p id="questionText">Loading question...</p>
+                    <div id="optionsContainer" class="options-container"></div>
+                </div>
+                <div class="quiz-controls">
+                    <button class="btn-secondary" onclick="previousQuestion()">Previous</button>
+                    <button class="btn-primary" onclick="nextQuestion()">Next</button>
+                    <button class="btn-success" onclick="submitQuiz()">Submit</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Saved Problems Section -->
+        <section id="saved" class="section">
+            <h2><i class="fas fa-save"></i> Saved Problems</h2>
+            <div class="saved-problems">
+                <div id="savedList" class="saved-list"></div>
+                <button class="btn-primary" onclick="loadSavedProblem()">Load Selected</button>
+                <button class="btn-secondary" onclick="deleteSavedProblem()">Delete Selected</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2026 ECE IIIT Nagpur Digital Lab. All rights reserved.power by pritesh beladiya</p>
+        </div>
+    </footer>
+
+    <script src="calcujava.js"></script>
+</body>
+</html>
